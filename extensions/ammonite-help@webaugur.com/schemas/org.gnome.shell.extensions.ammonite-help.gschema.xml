@@ -3,7 +3,7 @@
   <schema id="org.gnome.shell.extensions.ammonite-help"
           path="/org/gnome/shell/extensions/ammonite-help/">
     <key name="toggle-shortcut" type="as">
-      <default><![CDATA[['<Super>slash']]]></default>
+      <default><![CDATA[['<Super>slash', 'Menu', 'Help']]]></default>
       <summary>Keyboard shortcut that opens the help search</summary>
       <description>Accelerator list; empty disables the shortcut. The same HUD can be toggled with: ammonite-help toggle</description>
     </key>

@@ -59,7 +59,7 @@ Item flags in the table output: `A` = can activate, `P` = can point (has/gets bo
 
 Type to search. ↑/↓ select (and the arrow follows the selection when the item can be located), **Enter** runs it,
 **Tab or →** closes the HUD and leaves the arrow/ring until you click, press a key, change window, or
-`pointer-timeout` seconds pass, **Esc** closes. Default shortcut `<Super>slash` (gsettings key `toggle-shortcut`,
+`pointer-timeout` seconds pass, **Esc** closes. Default shortcuts `<Super>slash`, `Menu` (the Dell context-menu key) and `Help` (the Sun Type 6 Help key) (gsettings key `toggle-shortcut`,
 schema `org.gnome.shell.extensions.ammonite-help`); optional top-bar **?** button (`show-panel-button`).
 
 ### Installing the extension and service (not done by the build)

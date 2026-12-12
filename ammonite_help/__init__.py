@@ -4,7 +4,7 @@ Standalone: depends only on python3-gi (+ gir1.2-atspi-2.0 optionally).
 No dependency on ammonite-shell / ammonite-desktop.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 DBUS_NAME = "com.webaugur.AmmoniteHelp"
 DBUS_PATH = "/com/webaugur/AmmoniteHelp"
 DBUS_IFACE = "com.webaugur.AmmoniteHelp"
