@@ -1,0 +1,9 @@
+{
+  "uuid": "ammonite-help@webaugur.com",
+  "name": "Ammonite Help",
+  "description": "macOS-Help-style search over an application's menus, actions, widgets and documentation, with an arrow that points at the item. Talks to the standalone ammonite-help session service (com.webaugur.AmmoniteHelp). Does not depend on ammonite-shell or ammonite-desktop.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.ammonite-help",
+  "url": "https://webaugur.com/",
+  "version": 1
+}

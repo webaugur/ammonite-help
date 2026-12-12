@@ -1,0 +1,7 @@
+# D-Bus activation file so the Shell extension can start the service on demand.
+# Install (per user) by replacing @BIN@ with the absolute path of bin/ammonite-help:
+#   sed "s|@BIN@|$PWD/bin/ammonite-help|" data/com.webaugur.AmmoniteHelp.service.in \
+#     > ~/.local/share/dbus-1/services/com.webaugur.AmmoniteHelp.service
+[D-BUS Service]
+Name=com.webaugur.AmmoniteHelp
+Exec=@BIN@ serve

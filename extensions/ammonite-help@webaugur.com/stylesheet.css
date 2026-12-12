@@ -1,0 +1,102 @@
+.ammonite-help-backdrop {
+  background-color: rgba(0, 0, 0, 0.18);
+}
+
+.ammonite-help-hud {
+  width: 640px;
+  padding: 10px;
+  border-radius: 14px;
+  background-color: rgba(36, 36, 40, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  spacing: 8px;
+}
+
+.ammonite-help-entry {
+  font-size: 15pt;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #ffffff;
+  caret-color: #62a0ea;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.ammonite-help-entry:focus {
+  border-color: #62a0ea;
+}
+
+.ammonite-help-scroll {
+  max-height: 460px;
+}
+
+.ammonite-help-list {
+  spacing: 2px;
+}
+
+.ammonite-help-row {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #eeeeee;
+}
+
+.ammonite-help-row:hover,
+.ammonite-help-row:selected {
+  background-color: rgba(98, 160, 234, 0.30);
+}
+
+.ammonite-help-row-icon {
+  icon-size: 18px;
+  margin-right: 10px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.ammonite-help-title {
+  font-weight: bold;
+}
+
+.ammonite-help-crumb,
+.ammonite-help-desc {
+  font-size: 9pt;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.ammonite-help-disabled .ammonite-help-title {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.ammonite-help-accel {
+  font-size: 9pt;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.10);
+  margin-left: 8px;
+}
+
+.ammonite-help-badge {
+  font-size: 8pt;
+  font-weight: bold;
+  padding: 1px 7px;
+  border-radius: 9px;
+  margin-left: 8px;
+  color: #ffffff;
+}
+
+.ammonite-help-badge.kind-menu { background-color: #3584e4; }
+.ammonite-help-badge.kind-action { background-color: #9141ac; }
+.ammonite-help-badge.kind-widget { background-color: #26a269; }
+.ammonite-help-badge.kind-doc { background-color: #c64600; }
+
+.ammonite-help-status {
+  font-size: 9pt;
+  color: rgba(255, 255, 255, 0.55);
+  padding: 2px 6px;
+}
+
+.ammonite-help-ring {
+  border: 3px solid #62a0ea;
+  border-radius: 8px;
+  background-color: rgba(98, 160, 234, 0.12);
+  box-shadow: 0 0 12px rgba(98, 160, 234, 0.85);
+}

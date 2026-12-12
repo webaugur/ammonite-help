@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.ammonite-help"
+          path="/org/gnome/shell/extensions/ammonite-help/">
+    <key name="toggle-shortcut" type="as">
+      <default><![CDATA[['<Super>slash']]]></default>
+      <summary>Keyboard shortcut that opens the help search</summary>
+      <description>Accelerator list; empty disables the shortcut. The same HUD can be toggled with: ammonite-help toggle</description>
+    </key>
+    <key name="show-panel-button" type="b">
+      <default>false</default>
+      <summary>Show a ? button in the top bar</summary>
+      <description>Adds a button to the top bar that opens the help search for the focused window.</description>
+    </key>
+    <key name="max-results" type="i">
+      <range min="3" max="50"/>
+      <default>12</default>
+      <summary>Maximum results shown</summary>
+      <description>How many results the search HUD lists at once.</description>
+    </key>
+    <key name="pointer-timeout" type="i">
+      <range min="2" max="120"/>
+      <default>10</default>
+      <summary>Seconds the pointer arrow stays after you press Right/Tab</summary>
+      <description>The arrow also disappears on any click, key press or when the focused window changes.</description>
+    </key>
+  </schema>
+</schemalist>

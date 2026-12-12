@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ammonite-help"
+version = "0.1.0"
+description = "macOS-Help-style searchable menus, actions and docs for GNOME (org.gtk.Menus/Actions + AT-SPI2)"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+# Runtime needs the distro packages python3-gi (+ gir1.2-atspi-2.0 for the widget provider).
+dependencies = []
+
+[project.scripts]
+ammonite-help = "ammonite_help.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ammonite_help*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
