@@ -121,6 +121,9 @@ whatis for the app executable plus apropos for queries ≥ 3 characters (opens `
   `dbus-run-session` bus; the CLI and the session service query it, activate actions (including string/int
   targets) and verify the app received them.
 * `tests/e2e_atspi_xvfb.py` - real AT-SPI2 against a GTK3 app inside a private Xvfb + private bus.
+* Both end-to-end scripts also require GSETTINGS_BACKEND=memory: at-spi-bus-launcher mirrors org.a11y.Status.IsEnabled into the real
+  dconf key toolkit-accessibility, so without the in-memory backend a test run flips it on the live desktop (it happened once while
+  building this; reverted).
 * Both end-to-end scripts refuse to run unless `AMMONITE_HELP_E2E=1` (and the Xvfb one refuses under Wayland) so they can never poke
   at the live desktop.
 

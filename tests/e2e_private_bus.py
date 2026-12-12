@@ -24,6 +24,10 @@ CLI = [sys.executable, os.path.join(ROOT, "bin", "ammonite-help")]
 APP = "org.example.MockApp"
 BASE = "/org/example/MockApp"
 
+if os.environ.get("GSETTINGS_BACKEND") != "memory":
+    # at-spi-bus-launcher mirrors org.a11y.Status.IsEnabled into the REAL dconf key
+    # toolkit-accessibility; the in-memory backend keeps that inside the test session.
+    sys.exit("refusing to run: set GSETTINGS_BACKEND=memory so nothing reaches the live dconf database")
 if os.environ.get("AMMONITE_HELP_E2E") != "1":
     sys.exit("refusing to run: set AMMONITE_HELP_E2E=1 and run under dbus-run-session")
 addr = os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")

@@ -23,6 +23,7 @@ def test_real_atspi_against_gtk3_app_in_xvfb():
         pytest.skip("GTK3 / Atspi typelibs missing")
     env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY",)}
     env["AMMONITE_HELP_E2E"] = "1"
+    env["GSETTINGS_BACKEND"] = "memory"  # keep at-spi-bus-launcher away from the live dconf db
     cp = subprocess.run(
         ["dbus-run-session", "--", "xvfb-run", "-a", sys.executable, os.path.join(HERE, "e2e_atspi_xvfb.py")],
         capture_output=True, text=True, timeout=180, env=env)
