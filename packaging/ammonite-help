@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""ammonite-help: macOS-Help-style searchable menus, actions and docs for GNOME."""
+import sys
+
+from ammonite_help.cli import main
+
+sys.exit(main())
