@@ -5,3 +5,14 @@ __pycache__/
 build/
 dist/
 packaging/out/
+
+# databases, indexes, logs and build output
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+.doclog/
+*.log
+*.deb
