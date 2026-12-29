@@ -44,6 +44,7 @@ export const KIND_INFO = {
     action: {label: 'Action', icon: 'system-run-symbolic', css: 'kind-action'},
     widget: {label: 'Control', icon: 'input-mouse-symbolic', css: 'kind-widget'},
     doc: {label: 'Help', icon: 'help-browser-symbolic', css: 'kind-doc'},
+    file: {label: 'File', icon: 'text-x-generic-symbolic', css: 'kind-doc'},
 };
 
 export function kindInfo(kind) {

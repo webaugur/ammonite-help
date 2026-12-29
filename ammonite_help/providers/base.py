@@ -39,6 +39,10 @@ class HelpProvider(abc.ABC):
         """Optional query-dependent extras (e.g. apropos).  Default: none."""
         return []
 
+    def lookup(self, item_id: str, ctx: WindowContext) -> Optional[HelpItem]:
+        """Optional: resolve a search-only item by id."""
+        return None
+
     @abc.abstractmethod
     def activate(self, item_id: str, ctx: WindowContext) -> Dict[str, Any]:
         """Perform the item.  Return {"ok": bool, "error"?: str, ...}."""
@@ -112,6 +116,7 @@ class ProviderRegistry:
         self._providers: List[HelpProvider] = []
         self._cache: Dict[Tuple, Tuple[float, List[HelpItem]]] = {}
         self.cache_ttl = cache_ttl
+        self._found: Dict[str, HelpItem] = {}
         #: provider name -> notes / errors from the last discovery
         self.diagnostics: Dict[str, List[str]] = {}
 
@@ -164,7 +169,11 @@ class ProviderRegistry:
         if len(normalize(query)) >= 3:
             for p in self._providers:
                 try:
-                    items.extend(p.search(ctx, query))
+                    extra = p.search(ctx, query)
+                    if len(self._found) > 500:
+                        self._found.clear()
+                    self._found.update((i.id, i) for i in extra)
+                    items.extend(extra)
                 except Exception as exc:
                     self.diagnostics.setdefault(p.name, []).append(
                         "search error: %s: %s" % (type(exc).__name__, exc)
@@ -174,6 +183,15 @@ class ProviderRegistry:
     def find(self, item_id: str, ctx: WindowContext) -> Optional[HelpItem]:
         for it in self.discover(ctx):
             if it.id == item_id or item_id in it.sources.values():
+                return it
+        if item_id in self._found:
+            return self._found[item_id]
+        for p in self._providers:
+            try:
+                it = p.lookup(item_id, ctx)
+            except Exception:
+                it = None
+            if it is not None:
                 return it
         return None
 

@@ -2,6 +2,7 @@ from .base import HelpProvider, ProviderRegistry, merge_items
 from .gtk_dbus import GtkDbusProvider
 from .atspi import AtspiProvider
 from .docs import DocsProvider
+from .doclog import DoclogProvider
 
 
 def default_registry(bus=None) -> ProviderRegistry:
@@ -10,10 +11,11 @@ def default_registry(bus=None) -> ProviderRegistry:
     reg.register(GtkDbusProvider(bus=bus))
     reg.register(AtspiProvider())
     reg.register(DocsProvider())
+    reg.register(DoclogProvider(bus=bus))
     return reg
 
 
 __all__ = [
     "HelpProvider", "ProviderRegistry", "merge_items", "GtkDbusProvider",
-    "AtspiProvider", "DocsProvider", "default_registry",
+    "AtspiProvider", "DocsProvider", "DoclogProvider", "default_registry",
 ]

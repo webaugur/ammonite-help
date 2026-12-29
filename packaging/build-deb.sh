@@ -60,6 +60,8 @@ install -m 644 "$ROOT/README.md" "$D/usr/share/doc/$PKG/README.md"
 cat > "$D/usr/share/doc/$PKG/changelog.Debian" <<EOFC
 $PKG ($VERSION-$DEBVER_SUFFIX) unstable; urgency=low
 
+  * Show doclog search results when ammonite-doclog is installed; fix
+    activation of search-only results.
   * Standalone test package built from pyproject.toml version $VERSION.
     Python package, /usr/bin/ammonite-help, D-Bus activation file and the
     GNOME Shell 50 extension $UUID. No dependency on other Ammonite packages.

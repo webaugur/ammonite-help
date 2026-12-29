@@ -136,3 +136,7 @@ whatis for the app executable plus apropos for queries ≥ 3 characters (opens `
 * AT-SPI2 only has data if the app publishes its tree. On GNOME toolkits that happens once an accessibility client
   enables `org.a11y.Status.IsEnabled` (or `toolkit-accessibility` is on). The GTK provider works without it.
 * Window-relative → screen translation is heuristic when a window sits at (0, 0) of its monitor (both readings coincide).
+
+## doclog results
+
+If ammonite-doclog is installed, queries of three or more characters also list up to five doclog results below the others. Without it the doclog provider reports unavailable.

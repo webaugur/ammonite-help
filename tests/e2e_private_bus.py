@@ -124,13 +124,18 @@ def main():
     pitems = json.loads(r.stdout) if r.stdout.strip() else []
     check(any(i["title"] == "Quit" for i in pitems), "context discovery from --pid finds the app")
 
+    st = json.loads(run(["status", "--json"]).stdout)
+    check(any(p["name"] == "doclog" and not p["available"] for p in st["providers"]), "doclog absent is reported")
+    procs.append(subprocess.Popen([sys.executable, os.path.join(HERE, "mock_doclog.py")], env=env))
+    check(wait_for_name("com.webaugur.Doclog"), "fake doclog is up")
+
     # 6. the session service
     svc = subprocess.Popen(CLI + ["serve", "-v"], stderr=subprocess.PIPE, text=True)
     procs.append(svc)
     check(wait_for_name("com.webaugur.AmmoniteHelp"), "service owns com.webaugur.AmmoniteHelp")
     r = run(["status", "--via-service", "--json"])
     st = json.loads(r.stdout)
-    check([p["name"] for p in st["providers"]] == ["gtk", "atspi", "docs"], "GetStatus lists providers")
+    check([p["name"] for p in st["providers"]] == ["gtk", "atspi", "docs", "doclog"], "GetStatus lists providers")
     r = run(["query", "--via-service", "--json"] + ctx + ["zoom"])
     sitems = json.loads(r.stdout)
     check(sitems and sitems[0]["title"] == "Zoom In", "Query over D-Bus ranks Zoom In first")
@@ -141,6 +146,14 @@ def main():
     check("app.zoom 2" in open(log).read(), "Activate over D-Bus reached the app")
     r = run(["reveal", "--via-service"] + ctx + [sitems[0]["id"]])
     check(r.returncode == 1 and json.loads(r.stdout)["ok"] is False, "Reveal without AT-SPI bounds fails cleanly")
+
+    dl = [i for i in sitems if i["provider"] == "doclog"]
+    check(len(dl) == 1 and sitems[-1] is dl[0] and dl[0]["description"] == "antennas", "doclog result listed last")
+    if dl:
+        r = run(["activate", "--via-service"] + ctx + [dl[0]["id"]])
+        check(r.returncode == 0 and "doclog doclog:x:1" in open(log).read(), "doclog result activated")
+        r = run(["activate"] + ctx + [dl[0]["id"]])
+        check(r.returncode == 0, "doclog result activated from a fresh CLI process")
 
     for p in procs:
         p.terminate()

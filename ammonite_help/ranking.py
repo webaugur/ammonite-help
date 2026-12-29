@@ -64,6 +64,9 @@ def _token_score(token: str, title: str, crumb: str, other: str) -> float:
 
 def score_item(query: str, item: HelpItem) -> float:
     """0 means no match.  Empty query matches everything with a tiny score."""
+    if item.provider == "doclog":
+        # doclog already matched it, possibly on a field not shown here; keep it below everything else.
+        return 0.05
     q = normalize(query)
     base = KIND_BONUS.get(item.kind, 0.0) + (1.0 if item.can_activate else 0.0)
     if not q:
@@ -93,5 +96,5 @@ def rank(items: Iterable[HelpItem], query: str, limit: int = 0) -> List[HelpItem
         if s > 0:
             it.score = s
             out.append(it)
-    out.sort(key=lambda i: (-i.score, i.breadcrumb.lower(), i.title.lower()))
+    out.sort(key=lambda i: (-i.score, "" if i.provider == "doclog" else i.breadcrumb.lower(), "" if i.provider == "doclog" else i.title.lower()))
     return out[:limit] if limit and limit > 0 else out

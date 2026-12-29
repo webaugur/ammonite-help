@@ -406,6 +406,8 @@ class HelpHud {
             const sub = item.breadcrumb && item.breadcrumb !== item.title ? item.breadcrumb : item.description;
             if (sub)
                 text.add_child(new St.Label({text: sub, style_class: 'ammonite-help-crumb'}));
+            if (item.kind === 'file' && item.description && item.description !== sub)
+                text.add_child(new St.Label({text: item.description, style_class: 'ammonite-help-crumb'}));
             box.add_child(text);
             if (item.accel) {
                 box.add_child(new St.Label({text: prettyAccel(item.accel), style_class: 'ammonite-help-accel',
