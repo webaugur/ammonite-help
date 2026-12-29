@@ -120,3 +120,67 @@ export function arrowPlacement(rect, monitor, size = {width: 36, height: 28}, ga
         bob: pick.bob,
     };
 }
+
+// Scroll an St.ScrollView so actor (a descendant) is fully visible.
+// GNOME Shell 50 moved MiscUtil.ensureActorVisibleInScrollView() to
+// misc/animationUtils.js, so carry our own copy: same maths as Shell's
+// (allocation boxes walked up to the scroll view, fade margins honoured;
+// easeMode defaults to Clutter.AnimationMode.EASE_OUT_QUAD = 3),
+// using St.ScrollView.vadjustment (GNOME 48+). Never throws: scrolling is
+// cosmetic and must not break result rendering.
+export function ensureActorVisibleInScrollView(scrollView, actor, easeMode = 3) {
+    try {
+        if (!scrollView || !actor)
+            return false;
+        const adjustment = scrollView.vadjustment ??
+            (typeof scrollView.get_vadjustment === 'function' ? scrollView.get_vadjustment() : null) ??
+            scrollView.vscroll?.adjustment ?? null;
+        if (!adjustment || typeof adjustment.get_values !== 'function')
+            return false;
+        let [value, _lower, upper, _step, _pageInc, pageSize] = adjustment.get_values();
+
+        let offset = 0;
+        const fade = typeof scrollView.get_effect === 'function' ? scrollView.get_effect('fade') : null;
+        if (fade && fade.fade_margins)
+            offset = fade.fade_margins.top || 0;
+
+        let box = actor.get_allocation_box();
+        let y1 = box.y1;
+        let y2 = box.y2;
+        let parent = actor.get_parent();
+        while (parent !== scrollView) {
+            if (!parent)
+                return false;   // actor not in this scroll view
+            box = parent.get_allocation_box();
+            y1 += box.y1;
+            y2 += box.y1;
+            parent = parent.get_parent();
+        }
+
+        if (y1 < value + offset)
+            value = Math.max(0, y1 - offset);
+        else if (y2 > value + pageSize - offset)
+            value = Math.min(upper, y2 + offset - pageSize);
+        else
+            return true;
+
+        if (typeof adjustment.ease === 'function')
+            adjustment.ease(value, {duration: 100, mode: easeMode});
+        else
+            adjustment.value = value;
+        return true;
+    } catch (_e) {
+        return false;
+    }
+}
+
+// True when a failed D-Bus call means the service itself could not be
+// reached (not running, cannot be activated, timed out, bus gone).
+// Errors thrown inside the extension (TypeError etc.) are NOT service failures.
+export function isServiceUnavailable(e) {
+    if (!e || typeof e.matches !== 'function')
+        return false;   // plain JS error (UI bug), not a GLib.Error from D-Bus
+    const msg = String(e.message || e);
+    return /ServiceUnknown|NameHasNoOwner|not provided by any \.service files|Spawn\.|TimedOut|NoReply|Disconnected/i
+        .test(msg);
+}

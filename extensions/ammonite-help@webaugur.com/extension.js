@@ -14,10 +14,10 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
-import * as MiscUtil from 'resource:///org/gnome/shell/misc/util.js';
 
 import {
     buildContext, kindInfo, parseItems, wrapIndex, prettyAccel, ringRect, arrowPlacement,
+    ensureActorVisibleInScrollView, isServiceUnavailable,
 } from './util.js';
 
 const SVC_NAME = 'com.webaugur.AmmoniteHelp';
@@ -342,8 +342,21 @@ class HelpHud {
             const out = await callService(this._cancellable, 'Query', '(ss)', [JSON.stringify(this._ctx), text]);
             if (gen !== this._gen || !this._open)
                 return;
-            this._items = parseItems(out);
-            this._render();
+            try {
+                this._items = parseItems(out);
+            } catch (pe) {
+                this._items = [];
+                this._render();
+                this._setStatus('ammonite-help returned unreadable results: ' + (pe.message || pe));
+                return;
+            }
+            try {
+                this._render();
+            } catch (re) {
+                console.error('ammonite-help: rendering results failed: ' + (re.stack || re));
+                this._setStatus('ammonite-help display error: ' + (re.message || re));
+                return;
+            }
             this._setStatus(this._items.length === 0
                 ? 'No matches'
                 : this._items.length + ' result' + (this._items.length === 1 ? '' : 's') +
@@ -354,9 +367,18 @@ class HelpHud {
             if (e.matches && e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 return;
             this._items = [];
-            this._render();
-            this._setStatus('ammonite-help service not available: ' + (e.message || e) +
-                '  (start it with: ammonite-help serve)');
+            try {
+                this._render();
+            } catch (_re) {
+                // ignore secondary render failure
+            }
+            if (isServiceUnavailable(e)) {
+                this._setStatus('ammonite-help service not available: ' + (e.message || e) +
+                    '  (start it with: ammonite-help serve)');
+            } else {
+                console.error('ammonite-help: query failed: ' + (e.stack || e));
+                this._setStatus('ammonite-help query failed: ' + (e.message || e));
+            }
         }
     }
 
@@ -419,7 +441,7 @@ class HelpHud {
         const row = this._rows[idx];
         row.add_style_pseudo_class('selected');
         if (!fromHover)
-            MiscUtil.ensureActorVisibleInScrollView(this._scroll, row);
+            ensureActorVisibleInScrollView(this._scroll, row, Clutter.AnimationMode.EASE_OUT_QUAD);
         this._scheduleReveal();
     }
 

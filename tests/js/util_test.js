@@ -61,4 +61,54 @@ eq(kindInfo('???').label, 'Action', 'unknown kind');
 eq(parseItems('[{"id":"a"}]').length, 1, 'parse');
 eq(parseItems('{}').length, 0, 'parse non-array');
 
+// --- ensureActorVisibleInScrollView (GNOME 50: MiscUtil helper moved) ---
+import {ensureActorVisibleInScrollView, isServiceUnavailable}
+    from '../../extensions/ammonite-help@webaugur.com/util.js';
+
+function mkActor(y1, y2, parent) {
+    return {get_allocation_box: () => ({y1, y2}), get_parent: () => parent};
+}
+function mkScroll(value, pageSize, upper) {
+    const adj = {value, eased: [], get_values() { return [this.value, 0, upper, 1, pageSize, pageSize]; },
+        ease(v) { this.eased.push(v); this.value = v; }};
+    const sv = {vadjustment: adj, get_effect: () => null, get_parent: () => null};
+    return [sv, adj];
+}
+{
+    // 10 rows of 30px in a 300px-tall list, viewport 120px, scrolled to top
+    const [sv, adj] = mkScroll(0, 120, 300);
+    const list = mkActor(0, 300, sv);
+    const row7 = mkActor(210, 240, list);
+    eq(ensureActorVisibleInScrollView(sv, row7), true, 'scroll down ok');
+    eq(adj.eased, [120], 'scroll down to show row bottom');
+    const row0 = mkActor(0, 30, list);
+    eq(ensureActorVisibleInScrollView(sv, row0), true, 'scroll up ok');
+    eq(adj.eased, [120, 0], 'scroll up to row top');
+    const row4 = mkActor(120, 150, list);   // fully inside 120..240? bottom 150 yes
+    adj.value = 100;
+    eq(ensureActorVisibleInScrollView(sv, row4), true, 'already visible');
+    eq(adj.eased.length, 2, 'no move when visible');
+    // nested: row inside a box inside the list
+    const inner = mkActor(5, 295, list);
+    const nested = mkActor(200, 230, inner);
+    adj.value = 0;
+    ensureActorVisibleInScrollView(sv, nested);
+    eq(adj.eased[2], 115, 'nested offsets summed');
+    // actor outside the scroll view: no throw
+    eq(ensureActorVisibleInScrollView(sv, mkActor(0, 10, null)), false, 'outside -> false');
+    eq(ensureActorVisibleInScrollView(null, row0), false, 'null scroll -> false');
+    // legacy fallback: vscroll.adjustment
+    const legacyAdj = {value: 0, eased: [], get_values() { return [0, 0, 300, 1, 120, 120]; }, ease(v) { this.eased.push(v); }};
+    const legacy = {vscroll: {adjustment: legacyAdj}, get_parent: () => null};
+    ensureActorVisibleInScrollView(legacy, mkActor(210, 240, legacy));
+    eq(legacyAdj.eased, [120], 'legacy vscroll fallback');
+}
+{
+    const dbusErr = msg => ({message: msg, matches: () => false});
+    eq(isServiceUnavailable(new TypeError('MiscUtil.ensureActorVisibleInScrollView is not a function')), false, 'TypeError not service');
+    eq(isServiceUnavailable(dbusErr('GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name com.webaugur.AmmoniteHelp was not provided by any .service files')), true, 'ServiceUnknown');
+    eq(isServiceUnavailable(dbusErr('GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected')), true, 'NoReply');
+    eq(isServiceUnavailable(dbusErr('GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: No such method')), false, 'method error is not unavailable');
+}
+
 print('JS UTIL OK');

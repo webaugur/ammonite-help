@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ammonite-help"
-version = "0.1.1"
+version = "0.1.2"
 description = "macOS-Help-style searchable menus, actions and docs for GNOME (org.gtk.Menus/Actions + AT-SPI2)"
 requires-python = ">=3.10"
 license = { text = "GPL-3.0-or-later" }
